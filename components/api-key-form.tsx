@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -13,11 +13,6 @@ export function ApiKeyForm() {
   const [showKey, setShowKey] = useState(false)
   const [status, setStatus] = useState<"idle" | "validating" | "success" | "error">("idle")
   const [error, setError] = useState<string | null>(null)
-
-  // Debug: log the API key state
-  useEffect(() => {
-    console.log("🔑 API Key dans ApiKeyForm:", apiKey ? `${apiKey.substring(0, 8)}...` : "Absente")
-  }, [apiKey])
 
   const validateApiKey = async () => {
     if (!inputKey.trim()) {
@@ -34,8 +29,6 @@ export function ApiKeyForm() {
     setError(null)
 
     try {
-      console.log("🔄 Validation de la clé API...")
-
       // Test direct avec l'API Gemini
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${inputKey}`,
@@ -59,40 +52,26 @@ export function ApiKeyForm() {
       )
 
       if (response.ok) {
-        console.log("✅ Clé API validée, sauvegarde...")
+        // setApiKey met à jour le state ET notifie les autres composants
+        // instantanément via l'EventTarget du hook — pas de reload nécessaire.
         setApiKey(inputKey)
         setStatus("success")
         setInputKey("")
-        console.log("✅ Clé API sauvegardée dans localStorage")
-
-        // Force refresh pour s'assurer que les autres composants voient le changement
-        setTimeout(() => {
-          window.location.reload()
-        }, 1000)
       } else {
         const errorData = await response.json()
         setStatus("error")
         setError(errorData.error?.message || "Clé API invalide")
-        console.log("❌ Validation échouée:", errorData)
       }
     } catch (err) {
       setStatus("error")
       setError("Erreur de connexion lors de la validation")
-      console.error("❌ Erreur de validation:", err)
     }
   }
 
   const clearApiKey = () => {
-    console.log("🗑️ Suppression de la clé API...")
     setApiKey("")
     setStatus("idle")
     setError(null)
-    console.log("🗑️ Clé API supprimée")
-
-    // Force refresh
-    setTimeout(() => {
-      window.location.reload()
-    }, 500)
   }
 
   return (

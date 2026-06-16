@@ -44,16 +44,7 @@ export function PromptBuilder() {
     }
   }, [userPrompt])
 
-  // Debug: log the API key state
-  useEffect(() => {
-    console.log("🔑 API Key dans PromptBuilder:", apiKey ? "Présente" : "Absente")
-  }, [apiKey])
-
   const handleGenerateReasoning = async () => {
-    console.log("🚀 Début de la génération...")
-    console.log("API Key présente:", !!apiKey)
-    console.log("Prompt:", userPrompt.substring(0, 100) + "...")
-
     if (!apiKey || !apiKey.trim()) {
       setError("Veuillez d'abord configurer votre clé API Gemini")
       return
@@ -69,9 +60,7 @@ export function PromptBuilder() {
     setSuccess(null)
 
     try {
-      console.log("📡 Appel de l'API...")
       const result = await generateReasoning(userPrompt, apiKey)
-      console.log("✅ Résultat reçu:", result)
 
       setReasoningData(result)
       setActiveTab("reasoning")
@@ -80,7 +69,6 @@ export function PromptBuilder() {
       // Clear success message after 3 seconds
       setTimeout(() => setSuccess(null), 3000)
     } catch (err) {
-      console.error("❌ Erreur:", err)
       const errorMessage = err instanceof Error ? err.message : "Erreur lors de la génération"
       setError(errorMessage)
     } finally {
